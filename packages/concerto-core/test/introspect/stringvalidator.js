@@ -343,6 +343,26 @@ describe('StringValidator', () => {
             const v = new StringValidator(mockField, { pattern: 'foo', flags: 'g' }, null);
             v.compatibleWith(other).should.be.false;
         });
+        it('should return true when equivalent flags are in a different order', () => {
+            const other = new StringValidator(mockField, { pattern: 'foo', flags: 'ig' }, null);
+            const v = new StringValidator(mockField, { pattern: 'foo', flags: 'gi' }, null);
+            v.compatibleWith(other).should.be.true;
+
+            const multiOther = new StringValidator(mockField, { pattern: 'foo', flags: 'usm' }, null);
+            const multiV = new StringValidator(mockField, { pattern: 'foo', flags: 'msu' }, null);
+            multiV.compatibleWith(multiOther).should.be.true;
+        });
+        it('should return true when flags are undefined vs empty string', () => {
+            const undefFlags = new StringValidator(mockField, { pattern: 'foo' }, null);
+            const emptyFlags = new StringValidator(mockField, { pattern: 'foo', flags: '' }, null);
+            undefFlags.compatibleWith(emptyFlags).should.be.true;
+            emptyFlags.compatibleWith(undefFlags).should.be.true;
+        });
+        it('should return false when different flag sets of equal length are used', () => {
+            const other = new StringValidator(mockField, { pattern: 'foo', flags: 'gu' }, null);
+            const v = new StringValidator(mockField, { pattern: 'foo', flags: 'gi' }, null);
+            v.compatibleWith(other).should.be.false;
+        });
         it('should return true when the string lengths are the same', () => {
             const other = new StringValidator(mockField, null, VALID_MIN_LENGTH_AND_MAX_LENGTH_AST);
             const v = new StringValidator(mockField, null, VALID_MIN_LENGTH_AND_MAX_LENGTH_AST);

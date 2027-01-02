@@ -891,3 +891,25 @@ test('should not detect a size validator change when identical', async () => {
     expect(results.findings).toEqual([]);
     expect(results.result).toBe(CompareResult.NONE);
 });
+
+test('should not detect a string validator change when only regex flag ordering differs on a property', () => {
+    const modelManager = new ModelManager();
+    const aCto = 'namespace org.accordproject.concerto.test@1.0.0\nconcept Thing { o String s regex=/abc/gi }';
+    const bCto = 'namespace org.accordproject.concerto.test@1.0.0\nconcept Thing { o String s regex=/abc/ig }';
+    const a = new ModelFile(modelManager, Parser.parse(aCto), aCto, 'a.cto');
+    const b = new ModelFile(modelManager, Parser.parse(bCto), bCto, 'b.cto');
+    const results = new Compare().compare(a, b);
+    expect(results.findings).toEqual([]);
+    expect(results.result).toBe(CompareResult.NONE);
+});
+
+test('should not detect a string validator change when only regex flag ordering differs on a scalar', () => {
+    const modelManager = new ModelManager();
+    const aCto = 'namespace org.accordproject.concerto.test@1.0.0\nscalar Code extends String regex=/abc/gi';
+    const bCto = 'namespace org.accordproject.concerto.test@1.0.0\nscalar Code extends String regex=/abc/ig';
+    const a = new ModelFile(modelManager, Parser.parse(aCto), aCto, 'a.cto');
+    const b = new ModelFile(modelManager, Parser.parse(bCto), bCto, 'b.cto');
+    const results = new Compare().compare(a, b);
+    expect(results.findings).toEqual([]);
+    expect(results.result).toBe(CompareResult.NONE);
+});

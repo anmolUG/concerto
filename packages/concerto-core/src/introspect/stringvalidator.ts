@@ -29,6 +29,17 @@ import type ScalarDeclaration from './scalardeclaration';
 /* eslint-enable no-unused-vars */
 
 /**
+ * Normalizes regular expression flags by deduplicating and sorting characters
+ * so equivalent flag sets (e.g. 'gi' and 'ig', or undefined and '') compare equal.
+ * @param {string | undefined} flags - raw regex flags from the AST
+ * @returns {string} canonical sorted flag string
+ * @private
+ */
+function normalizeRegexFlags(flags?: string): string {
+    return flags ? Array.from(new Set(flags)).sort().join('') : '';
+}
+
+/**
  * A Validator to enforce that a string matches a regex
  * @private
  * @class
@@ -186,7 +197,7 @@ class StringValidator extends Validator{
 
         if (this.validator?.pattern !== other.validator?.pattern) {
             return false;
-        } else if (this.validator?.flags !== other.validator?.flags) {
+        } else if (normalizeRegexFlags(this.validator?.flags) !== normalizeRegexFlags(other.validator?.flags)) {
             return false;
         }
 
